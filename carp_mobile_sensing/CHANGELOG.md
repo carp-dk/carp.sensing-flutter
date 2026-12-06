@@ -1,3 +1,7 @@
+## 3.0.3
+
+- fix: `SmartPhoneClientManager.configure()` threw a `PlatformException` when run in a Flutter engine without an Activity (e.g. a background service started by the app), even when the notification permission was already granted. `FlutterLocalNotificationManager.configure()` now checks the permission first, and only asks for it if it is not granted and `askForPermissions` is true. A failed request is logged as a warning instead of aborting `configure()`. (#692)
+
 ## 3.0.2
 
 - fix: `BackgroundService.disable()` leaving `isEnabled` set to `true` when disabling succeeds

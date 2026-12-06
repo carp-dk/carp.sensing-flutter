@@ -17,7 +17,8 @@ part of '../../infrastructure.dart';
 ///
 /// Key points:
 ///  * [configure] must be called before use. It registers the notification
-///    icon and asks for notification permission on Android.
+///    icon and, on Android, asks for notification permission if it is not
+///    granted and [SmartPhoneClientManager.askForPermissions] is true.
 ///  * Uses exact alarms on Android when `SCHEDULE_EXACT_ALARM` is granted,
 ///    otherwise inexact alarms.
 ///  * Task notifications use the hash code of [UserTask.id] as notification id.
@@ -54,9 +55,21 @@ class FlutterLocalNotificationManager implements NotificationManager {
     );
 
     // Not permission_handler: it never completes its future if the dialog is dismissed.
-    var granted = await FlutterLocalNotificationsPlugin()
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-        ?.requestNotificationsPermission();
+    final android = FlutterLocalNotificationsPlugin()
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+    // Check before asking. The check only needs the application context, while
+    // the request needs an Activity - which a background engine (e.g. a
+    // background service) does not have, so asking there throws even when the
+    // permission is already granted.
+    var granted = await android?.areNotificationsEnabled();
+    if (granted == false && SmartPhoneClientManager().askForPermissions) {
+      try {
+        granted = await android?.requestNotificationsPermission();
+      } catch (error) {
+        warning('$runtimeType - Could not ask for notification permission - $error');
+      }
+    }
     debug('$runtimeType - Notification permission granted: $granted');
 
     info('$runtimeType configured.');

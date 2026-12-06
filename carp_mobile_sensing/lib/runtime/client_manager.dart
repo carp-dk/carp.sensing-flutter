@@ -219,7 +219,7 @@ class SmartPhoneClientManager extends ClientManager<Smartphone, SmartphoneRegist
     }
 
     // Configure the notification manager.
-    // This will ask for permissions if needed.
+    // This will ask for permission if needed and askForPermissions is true.
     await notificationManager.configure();
 
     // Initialize the app task controller.
