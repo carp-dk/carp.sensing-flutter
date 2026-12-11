@@ -1,11 +1,29 @@
 {
   "pins" : [
     {
+      "identity" : "appauth-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/openid/AppAuth-iOS",
+      "state" : {
+        "revision" : "145104f5ea9d58ae21b60add007c33c1cc0c948e",
+        "version" : "2.0.0"
+      }
+    },
+    {
       "identity" : "com.awareframework.ios.core",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/awareframework/com.awareframework.ios.core.git",
       "state" : {
         "revision" : "fda6fca932a93b4bbf584c131f0130ac15901f0a",
+        "version" : "1.6.0"
+      }
+    },
+    {
+      "identity" : "com.awareframework.ios.sensor.applewatch",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/awareframework/com.awareframework.ios.sensor.applewatch.git",
+      "state" : {
+        "revision" : "3be3f86d5bdc8c9b88274b52c21fb73c807f4713",
         "version" : "1.6.0"
       }
     },

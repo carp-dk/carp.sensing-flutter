@@ -1,5 +1,5 @@
 name: carp_health_package
-version: 4.2.0
+version: 4.3.0
 description: CARP health sampling package. Samples health data from Apple Health or Google Fit.
 homepage: https://github.com/cph-cachet/carp.sensing-flutter
 repository: https://github.com/cph-cachet/carp.sensing-flutter/tree/main/packages/carp_health_package
@@ -24,16 +24,16 @@ dependencies:
   flutter:
     sdk: flutter
 
-  carp_serializable: ^3.0.0
-  carp_core: ^3.0.0
-  carp_mobile_sensing: ^3.0.0
+  carp_serializable: ">=3.0.0 <4.0.0"
+  carp_core: ">=3.0.0 <4.0.0"
+  carp_mobile_sensing: ">=3.0.0 <4.0.0"
 
-  json_annotation: ^4.8.0
-  health: ^13.3.2
+  json_annotation: ">=4.8.0 <5.0.0"
+  health: ">=14.0.0 <15.0.0"
 
 # Overriding carp libraries to use the local copy
 # Remove this before release of package
-dependency_overrides:
+# dependency_overrides:
   # carp_serializable:
   #   path: ../../carp_serializable/
   # carp_core:
