@@ -49,6 +49,7 @@ class SmartPhoneClientManager extends ClientManager<Smartphone, SmartphoneRegist
 
   final NotificationManager _notificationManager = FlutterLocalNotificationManager();
   bool _askForPermissions = true;
+  bool _enableNotifications = true;
   PermissionRequester _permissionRequester = requestPermissionsInOrder;
   Future<void> _asking = Future.value();
   final StreamGroup<Measurement> _group = StreamGroup.broadcast();
@@ -60,6 +61,10 @@ class SmartPhoneClientManager extends ClientManager<Smartphone, SmartphoneRegist
   ///
   /// Set in [configure].
   bool get askForPermissions => _askForPermissions;
+
+  /// Whether notifications are shown and, on Android, the notification
+  /// permission is asked for. Set in [configure].
+  bool get enableNotifications => _enableNotifications;
 
   /// Asks the user for [permissions] with the configured [PermissionRequester].
   ///
@@ -181,6 +186,7 @@ class SmartPhoneClientManager extends ClientManager<Smartphone, SmartphoneRegist
     if (state.index >= ClientManagerState.configured.index) return;
 
     _askForPermissions = askForPermissions;
+    _enableNotifications = enableNotifications;
     _permissionRequester = permissionRequester;
 
     // Initialize infrastructure services and the repository.
@@ -219,7 +225,7 @@ class SmartPhoneClientManager extends ClientManager<Smartphone, SmartphoneRegist
     }
 
     // Configure the notification manager.
-    // This will ask for permissions if needed.
+    // This will ask for permission if needed and enableNotifications is true.
     await notificationManager.configure();
 
     // Initialize the app task controller.
