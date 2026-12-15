@@ -1,6 +1,6 @@
 ## 3.0.2
 
-* fix location sampling stopping on iOS when the phone is still: `LocationManager` now turns off `pausesLocationUpdatesAutomatically`, which the `location` plugin enables by default and never resumes
+* fix location sampling stopping on iOS when the phone is still: new `LocationService.pausesLocationUpdatesAutomatically` setting, default `false` (the `location` plugin defaults to `true` and nothing resumes updates after a pause)
 
 ## 3.0.1
 

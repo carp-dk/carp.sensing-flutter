@@ -242,8 +242,7 @@ class LocationManager {
         accuracy: location.LocationAccuracy.values[configuration.accuracy.index],
         distanceFilter: configuration.distance,
         interval: configuration.interval.inMilliseconds,
-        // The plugin defaults to true on iOS, and nothing resumes updates after a pause.
-        pausesLocationUpdatesAutomatically: false,
+        pausesLocationUpdatesAutomatically: configuration.pausesLocationUpdatesAutomatically,
       );
 
       info('$runtimeType - configured successfully.');
