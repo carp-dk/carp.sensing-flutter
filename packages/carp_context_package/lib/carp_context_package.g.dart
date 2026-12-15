@@ -298,6 +298,7 @@ LocationService _$LocationServiceFromJson(Map<String, dynamic> json) =>
         notificationDescription: json['notificationDescription'] as String?,
         notificationIconName: json['notificationIconName'] as String?,
         notificationOnTapBringToFront: json['notificationOnTapBringToFront'] as bool? ?? false,
+        pausesLocationUpdatesAutomatically: json['pausesLocationUpdatesAutomatically'] as bool? ?? false,
       )
       ..$type = json['__type'] as String?
       ..isOptional = json['isOptional'] as bool?
@@ -318,6 +319,7 @@ Map<String, dynamic> _$LocationServiceToJson(LocationService instance) => <Strin
   'notificationDescription': ?instance.notificationDescription,
   'notificationIconName': ?instance.notificationIconName,
   'notificationOnTapBringToFront': instance.notificationOnTapBringToFront,
+  'pausesLocationUpdatesAutomatically': instance.pausesLocationUpdatesAutomatically,
 };
 
 const _$GeolocationAccuracyEnumMap = {
