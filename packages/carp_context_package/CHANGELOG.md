@@ -1,3 +1,7 @@
+## 3.0.2
+
+* fix location sampling stopping on iOS when the phone is still: `LocationManager` now turns off `pausesLocationUpdatesAutomatically`, which the `location` plugin enables by default and never resumes
+
 ## 3.0.1
 
 * fix duplicate foreground-service notifications on Android: `LocationManager` now skips (or disables) the `location` plugin's foreground service when CAMS' `BackgroundService` is already enabled
