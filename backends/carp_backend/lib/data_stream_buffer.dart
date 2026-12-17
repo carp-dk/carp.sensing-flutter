@@ -41,7 +41,13 @@ class DataStreamBuffer {
   Future<void> initialize(SmartphoneDeployment deployment, Stream<Measurement> measurements) async {
     info('Initializing $runtimeType...');
     _deployment = deployment;
-    await _manager.configure(dataEndPoint: SQLiteDataEndPoint(), deployment: deployment, measurements: measurements);
+    // Only buffer what can be uploaded, i.e. data types the deployment expects.
+    final types = deployment.expectedDataStreams.map((stream) => stream.dataType).toSet();
+    await _manager.configure(
+      dataEndPoint: SQLiteDataEndPoint(),
+      deployment: deployment,
+      measurements: measurements.where((measurement) => types.contains(measurement.dataType.toString())),
+    );
   }
 
   /// All buffered data not yet uploaded, one [DataStreamBatch] per data stream.

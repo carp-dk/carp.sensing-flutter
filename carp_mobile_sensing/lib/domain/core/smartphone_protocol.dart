@@ -253,6 +253,19 @@ class SmartphoneStudyProtocol extends StudyProtocol with SmartphoneProtocolExten
     );
   }
 
+  /// Adds [task], plus a `completedapptask.<type>` measure if it is an [AppTask].
+  ///
+  /// Done here and not in [AppTask] so a deployment of an older protocol does not
+  /// expect data streams the server never configured (carp_study_app#762).
+  @override
+  void addTask(TaskConfiguration task) {
+    if (task is AppTask) {
+      final measure = Measure(type: '${CamsDataTypes.COMPLETED_APP_TASK}.${task.type}');
+      if (!task.measures!.contains(measure)) task.measures!.add(measure);
+    }
+    super.addTask(task);
+  }
+
   /// Creates a [SmartphoneStudyProtocol] for local data collection
   /// using this smartphone as the primary device and with just one
   /// participant role called "Participant".

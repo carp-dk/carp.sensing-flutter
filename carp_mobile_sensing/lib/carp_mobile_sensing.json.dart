@@ -86,6 +86,7 @@ void _registerFromJsonFunctions() {
   FromJsonFactory().registerAll([
     CompletedAppTask(taskName: '', taskType: AppTask.AUDIO_TYPE),
     CompletedAppTask(taskName: '', taskType: AppTask.COGNITIVE_ASSESSMENT_TYPE),
+    CompletedAppTask(taskName: '', taskType: AppTask.HEALTH_ASSESSMENT_TYPE),
     CompletedAppTask(taskName: '', taskType: AppTask.IMAGE_TYPE),
     CompletedAppTask(taskName: '', taskType: AppTask.INFORMED_CONSENT_TYPE),
     CompletedAppTask(taskName: '', taskType: AppTask.SENSING_TYPE),
