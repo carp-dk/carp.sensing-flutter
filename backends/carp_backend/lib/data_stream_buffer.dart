@@ -41,7 +41,32 @@ class DataStreamBuffer {
   Future<void> initialize(SmartphoneDeployment deployment, Stream<Measurement> measurements) async {
     info('Initializing $runtimeType...');
     _deployment = deployment;
-    await _manager.configure(dataEndPoint: SQLiteDataEndPoint(), deployment: deployment, measurements: measurements);
+    // Only buffer what can be uploaded.
+    await _manager.configure(
+      dataEndPoint: SQLiteDataEndPoint(),
+      deployment: deployment,
+      measurements: measurements.where((measurement) => uploadTypeOf(measurement.dataType.toString()) != null),
+    );
+  }
+
+  Set<ExpectedDataStream>? _streams;
+  Set<String> _types = {};
+
+  /// The data type [dataType] is uploaded as, or `null` if [deployment] does
+  /// not expect it.
+  ///
+  /// Protocols from before CAMS 2.0 only expect the untyped `completedapptask`,
+  /// so `completedapptask.<type>` is uploaded as that (carp_study_app#762).
+  String? uploadTypeOf(String dataType) {
+    // read live: the server's copy of the deployment may arrive after initialize
+    final streams = deployment?.expectedDataStreams;
+    if (!identical(streams, _streams)) {
+      _streams = streams;
+      _types = streams?.map((stream) => stream.dataType).toSet() ?? {};
+    }
+    if (_types.contains(dataType)) return dataType;
+    const legacy = CamsDataTypes.COMPLETED_APP_TASK;
+    return dataType.startsWith('$legacy.') && _types.contains(legacy) ? legacy : null;
   }
 
   /// All buffered data not yet uploaded, one [DataStreamBatch] per data stream.
@@ -79,24 +104,35 @@ class DataStreamBuffer {
       "'${stream.deviceRoleName}' and data type '${stream.dataType}'.",
     );
 
+    // The legacy completedapptask stream also takes completedapptask.<type> rows.
+    final legacy = stream.dataType == CamsDataTypes.COMPLETED_APP_TASK;
+
     // get all measurement not uploaded yet for this stream
-    const where =
+    final where =
         '${SQLiteDataManager.UPLOADED_COLUMN} = ? AND '
         '${SQLiteDataManager.DEPLOYMENT_ID_COLUMN} = ? AND '
         '${SQLiteDataManager.DEVICE_ROLE_NAME_COLUMN} = ? AND '
-        '${SQLiteDataManager.DATATYPE_COLUMN} = ?';
+        '(${SQLiteDataManager.DATATYPE_COLUMN} = ?'
+        '${legacy ? ' OR ${SQLiteDataManager.DATATYPE_COLUMN} LIKE ?' : ''})';
     final List<Map<String, dynamic>> maps =
         await database?.query(
           SQLiteDataManager.MEASUREMENT_TABLE_NAME,
           where: where,
-          whereArgs: [0, dataStream.studyDeploymentId, dataStream.deviceRoleName, dataStream.dataType],
+          whereArgs: [
+            0,
+            dataStream.studyDeploymentId,
+            dataStream.deviceRoleName,
+            dataStream.dataType,
+            if (legacy) '${CamsDataTypes.COMPLETED_APP_TASK}.%',
+          ],
         ) ??
         [];
 
-    // fast out if there is no data
-    if (maps.isEmpty) return null;
-
     for (var element in maps) {
+      // skip rows uploaded in another stream, e.g. an expected completedapptask.<type>
+      final storedType = element[SQLiteDataManager.DATATYPE_COLUMN] as String;
+      if (uploadTypeOf(storedType) != stream.dataType) continue;
+
       int row = int.tryParse(element[SQLiteDataManager.ID_COLUMN].toString()) ?? 0;
       // save the row id of what is uploaded
       rows.add(row);
@@ -105,8 +141,14 @@ class DataStreamBuffer {
 
       final jsonString = element[SQLiteDataManager.MEASUREMENT_COLUMN] as String;
       final measurement = Measurement.fromJson(json.decode(jsonString) as Map<String, dynamic>);
+      // the server checks the data type against the stream's
+      if (storedType != stream.dataType) measurement.data.$type = stream.dataType;
       measurements.add(measurement);
     }
+
+    // fast out if there is no data
+    if (measurements.isEmpty) return null;
+
     firstSequenceId = rows.reduce(min);
 
     return DataStreamBatch(

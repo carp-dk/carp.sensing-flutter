@@ -104,7 +104,9 @@ class Study<TDeviceDeployment extends PrimaryDeviceDeployment> {
   /// this study has been received.
   ///
   /// If [deployment] is not specified, the previously received deployment is
-  /// marked as updated. An already held deployment is not replaced.
+  /// marked as updated. An already held deployment is not replaced, but drops
+  /// the task measures [deployment] does not have, since the server's copy
+  /// decides which data it accepts.
   /// Reports a deployment error instead if no [deploymentStatus] has been
   /// received yet, or if the deployment is for another device role name.
   /// Otherwise emits [StudyStatusEventTypes.DeviceDeploymentReceived] and
@@ -118,18 +120,19 @@ class Study<TDeviceDeployment extends PrimaryDeviceDeployment> {
       return;
     }
 
-    _deployment ??= deployment;
-
     // if this is a new deployment, check that the role name matches
-    if (deployment != null) {
-      if (this.deployment?.deviceConfiguration.roleName != deviceRoleName) {
-        deploymentError(
-          "$runtimeType - The deployment is intended for a device with a different role name."
-          "Was expecting '$deviceRoleName' but got '${this.deployment?.deviceConfiguration.roleName}'.",
-        );
-        return;
-      }
+    if (deployment != null && deployment.deviceConfiguration.roleName != deviceRoleName) {
+      deploymentError(
+        "$runtimeType - The deployment is intended for a device with a different role name."
+        "Was expecting '$deviceRoleName' but got '${deployment.deviceConfiguration.roleName}'.",
+      );
+      return;
     }
+
+    if (deployment != null && _deployment != null && !identical(deployment, _deployment)) {
+      _deployment!.removeMeasuresNotIn(deployment);
+    }
+    _deployment ??= deployment;
 
     // Listen to updates to the deployment - which is also the restored one when
     // called without a deployment.
