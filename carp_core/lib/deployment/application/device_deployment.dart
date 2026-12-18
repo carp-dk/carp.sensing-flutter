@@ -98,6 +98,19 @@ class PrimaryDeviceDeployment {
   // internal map, mapping task name to the task
   Map<String, TaskConfiguration>? _taskMap;
 
+  /// Removes task measures that [server], this deployment as the server has
+  /// it, does not have. Kept measures keep their sampling state.
+  ///
+  /// A deployment stored by an older client may hold measures the server never
+  /// configured, so the server rejects its uploads (carp_study_app#762).
+  void removeMeasuresNotIn(PrimaryDeviceDeployment server) {
+    for (var task in tasks) {
+      final types = server.getTaskByName(task.name)?.measures?.map((measure) => measure.type).toSet();
+      if (types != null) task.measures?.removeWhere((measure) => !types.contains(measure.type));
+    }
+    _expectedDataStreams = null;
+  }
+
   /// Get the task based on its task name in this deployment; null if not found.
   TaskConfiguration? getTaskByName(String name) {
     if (_taskMap == null) {

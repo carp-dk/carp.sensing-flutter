@@ -41,7 +41,6 @@ class DataStreamBuffer {
   Future<void> initialize(SmartphoneDeployment deployment, Stream<Measurement> measurements) async {
     info('Initializing $runtimeType...');
     _deployment = deployment;
-    _expectedTypes = deployment.expectedDataStreams.map((stream) => stream.dataType).toSet();
     // Only buffer what can be uploaded.
     await _manager.configure(
       dataEndPoint: SQLiteDataEndPoint(),
@@ -50,7 +49,8 @@ class DataStreamBuffer {
     );
   }
 
-  Set<String> _expectedTypes = {};
+  Set<ExpectedDataStream>? _streams;
+  Set<String> _types = {};
 
   /// The data type [dataType] is uploaded as, or `null` if [deployment] does
   /// not expect it.
@@ -58,9 +58,15 @@ class DataStreamBuffer {
   /// Protocols from before CAMS 2.0 only expect the untyped `completedapptask`,
   /// so `completedapptask.<type>` is uploaded as that (carp_study_app#762).
   String? uploadTypeOf(String dataType) {
-    if (_expectedTypes.contains(dataType)) return dataType;
+    // read live: the server's copy of the deployment may arrive after initialize
+    final streams = deployment?.expectedDataStreams;
+    if (!identical(streams, _streams)) {
+      _streams = streams;
+      _types = streams?.map((stream) => stream.dataType).toSet() ?? {};
+    }
+    if (_types.contains(dataType)) return dataType;
     const legacy = CamsDataTypes.COMPLETED_APP_TASK;
-    return dataType.startsWith('$legacy.') && _expectedTypes.contains(legacy) ? legacy : null;
+    return dataType.startsWith('$legacy.') && _types.contains(legacy) ? legacy : null;
   }
 
   /// All buffered data not yet uploaded, one [DataStreamBatch] per data stream.
