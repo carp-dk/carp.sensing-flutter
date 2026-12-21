@@ -7,7 +7,8 @@ plugins {
 
 android {
     namespace = "dk.carp.carp_mobile_sensing_app"
-    compileSdk = flutter.compileSdkVersion  
+    // health 14 (Health Connect connect-client 1.2.0-alpha06) needs compileSdk 37 and AGP 9.1+ (Flutter 3.50 needs AGP 9.1.1+)
+    compileSdk = 37
     // compileSdk = 36  
     ndkVersion = flutter.ndkVersion
 
@@ -15,11 +16,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
-    }
-
-    kotlinOptions {
-        // jvmTarget = JavaVersion.VERSION_17
-        jvmTarget = "17"
     }
 
     defaultConfig {
@@ -54,6 +50,12 @@ dependencies {
     
     // AppCompat library for Theme.AppCompat.NoActionBar
     implementation("androidx.appcompat:appcompat:1.7.0")
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
 }
 
 flutter {
