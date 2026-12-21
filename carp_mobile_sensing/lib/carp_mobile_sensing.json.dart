@@ -69,7 +69,6 @@ void _registerFromJsonFunctions() {
     TriggeredTask(triggerId: 0, taskName: '', destinationDeviceRoleName: '', control: Control.Start),
     AppLifecycleEvent(''),
     CompletedTask(taskName: ''),
-    CompletedAppTask(taskName: '', taskType: ''),
     Heartbeat(deviceRoleName: '', deviceType: ''),
     FileData(filename: ''),
     DeviceInformation(),
@@ -86,12 +85,18 @@ void _registerFromJsonFunctions() {
   FromJsonFactory().registerAll([
     CompletedAppTask(taskName: '', taskType: AppTask.AUDIO_TYPE),
     CompletedAppTask(taskName: '', taskType: AppTask.COGNITIVE_ASSESSMENT_TYPE),
+    CompletedAppTask(taskName: '', taskType: AppTask.HEALTH_ASSESSMENT_TYPE),
     CompletedAppTask(taskName: '', taskType: AppTask.IMAGE_TYPE),
     CompletedAppTask(taskName: '', taskType: AppTask.INFORMED_CONSENT_TYPE),
     CompletedAppTask(taskName: '', taskType: AppTask.SENSING_TYPE),
     CompletedAppTask(taskName: '', taskType: AppTask.SURVEY_TYPE),
     CompletedAppTask(taskName: '', taskType: AppTask.VIDEO_TYPE),
   ]);
+  // The untyped completedapptask of protocols from before CAMS 2.0
+  FromJsonFactory().register(
+    CompletedAppTask(taskName: '', taskType: ''),
+    type: CamsDataTypes.COMPLETED_APP_TASK,
+  );
 
   // Sampling Configuration classes
   FromJsonFactory().registerAll([

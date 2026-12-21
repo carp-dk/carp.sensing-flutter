@@ -59,33 +59,4 @@ void main() {
       reason: 'a measurement should not be saved once per received deployment',
     );
   });
-
-  // carp_study_app#762: older clients stored measures the server never configured.
-  test('a stored deployment drops measures the server copy does not have', () {
-    PrimaryDeviceDeployment deployment(List<String> types) {
-      final phone = Smartphone(roleName: 'phone');
-      final task = BackgroundTask(
-        name: 'task',
-        measures: types.map((type) => Measure(type: type)).toList(),
-      );
-      return PrimaryDeviceDeployment(
-        deviceConfiguration: phone,
-        registration: DeviceRegistration(),
-        tasks: {task},
-        taskControls: {TaskControl(triggerId: 0, task: task, targetDevice: phone)},
-      );
-    }
-
-    final stored = deployment(['a', 'a.injected']);
-    final kept = stored.tasks.single.measures!.first;
-    final status = StudyDeploymentStatus(studyDeploymentId: 'deployment-id');
-    final study = Study<PrimaryDeviceDeployment>('deployment-id', 'phone', null, status, stored);
-    expect(stored.expectedDataStreams.map((stream) => stream.dataType), contains('a.injected'));
-
-    study.deviceDeploymentReceived(deployment(['a']));
-
-    expect(study.deployment, same(stored));
-    expect(stored.tasks.single.measures!.single, same(kept), reason: 'keeps its sampling state');
-    expect(stored.expectedDataStreams.map((stream) => stream.dataType).toSet(), {'a', CarpDataTypes.COMPLETED_TASK});
-  });
 }

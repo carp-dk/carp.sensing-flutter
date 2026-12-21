@@ -104,8 +104,7 @@ class Study<TDeviceDeployment extends PrimaryDeviceDeployment> {
   /// this study has been received.
   ///
   /// If [deployment] is not specified, the previously received deployment is
-  /// marked as updated. An already held deployment is not replaced, but drops
-  /// the task measures that [deployment] does not have.
+  /// marked as updated. An already held deployment is not replaced.
   /// Reports a deployment error instead if no [deploymentStatus] has been
   /// received yet, or if the deployment is for another device role name.
   /// Otherwise emits [StudyStatusEventTypes.DeviceDeploymentReceived] and
@@ -119,7 +118,6 @@ class Study<TDeviceDeployment extends PrimaryDeviceDeployment> {
       return;
     }
 
-    if (deployment?.deviceConfiguration.roleName == deviceRoleName) _deployment?.removeMeasuresNotIn(deployment!);
     _deployment ??= deployment;
 
     // if this is a new deployment, check that the role name matches
