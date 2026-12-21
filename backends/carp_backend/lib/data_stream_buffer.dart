@@ -63,9 +63,10 @@ class DataStreamBuffer {
 
   static const _typed = '${CamsDataTypes.COMPLETED_APP_TASK}.';
 
-  // A protocol from before CAMS 2.0 has no completedapptask.<type> streams, so
-  // such data is uploaded as its untyped completedapptask (carp_study_app#762).
-  bool get _untypedOnly => !deployment!.expectedDataStreams.any((stream) => stream.dataType.startsWith(_typed));
+  // A protocol from before CAMS 2.0 lists the untyped completedapptask, so all
+  // completedapptask.<type> data is uploaded as that (carp_study_app#762).
+  bool get _untyped =>
+      deployment!.expectedDataStreams.any((stream) => stream.dataType == CamsDataTypes.COMPLETED_APP_TASK);
 
   /// The types of the buffered data that is never uploaded, since [deployment]
   /// has no data stream for it. CAWS rejects an upload containing such data.
@@ -83,8 +84,7 @@ class DataStreamBuffer {
     return pending
         .map((row) => row[SQLiteDataManager.DATATYPE_COLUMN] as String)
         .where(
-          (type) =>
-              !expected.contains(_untypedOnly && type.startsWith(_typed) ? CamsDataTypes.COMPLETED_APP_TASK : type),
+          (type) => !expected.contains(_untyped && type.startsWith(_typed) ? CamsDataTypes.COMPLETED_APP_TASK : type),
         )
         .toSet();
   }
@@ -109,7 +109,9 @@ class DataStreamBuffer {
       "'${stream.deviceRoleName}' and data type '${stream.dataType}'.",
     );
 
-    final legacy = stream.dataType == CamsDataTypes.COMPLETED_APP_TASK && _untypedOnly;
+    // CAMS 2.0-2.6 added typed streams to its copy of an old deployment. CAWS has none.
+    if (_untyped && stream.dataType.startsWith(_typed)) return null;
+    final legacy = stream.dataType == CamsDataTypes.COMPLETED_APP_TASK;
 
     // get all measurement not uploaded yet for this stream
     final where =
