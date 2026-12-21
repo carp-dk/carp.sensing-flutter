@@ -242,6 +242,7 @@ class LocationManager {
         accuracy: location.LocationAccuracy.values[configuration.accuracy.index],
         distanceFilter: configuration.distance,
         interval: configuration.interval.inMilliseconds,
+        pausesLocationUpdatesAutomatically: configuration.pausesLocationUpdatesAutomatically,
       );
 
       info('$runtimeType - configured successfully.');

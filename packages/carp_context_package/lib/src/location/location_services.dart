@@ -50,6 +50,11 @@ class LocationService extends ServiceConfiguration<ServiceRegistration> {
   /// Default is false.
   bool notificationOnTapBringToFront;
 
+  /// Whether iOS may pause location updates when the phone is still. Off by
+  /// default, since nothing resumes them and sampling would stop until the app
+  /// is reopened. Ignored on Android.
+  bool pausesLocationUpdatesAutomatically;
+
   /// Create and configure a [LocationService].
   ///
   /// Default configuration is:
@@ -58,6 +63,7 @@ class LocationService extends ServiceConfiguration<ServiceRegistration> {
   ///  * distance = 10 meters
   ///  * interval = 1 minute
   ///  * notificationOnTapBringToFront = false
+  ///  * pausesLocationUpdatesAutomatically = false
   LocationService({
     String? roleName,
     this.accuracy = GeolocationAccuracy.balanced,
@@ -68,6 +74,7 @@ class LocationService extends ServiceConfiguration<ServiceRegistration> {
     this.notificationDescription,
     this.notificationIconName,
     this.notificationOnTapBringToFront = false,
+    this.pausesLocationUpdatesAutomatically = false,
   }) : super(roleName: roleName ?? DEFAULT_ROLE_NAME);
 
   @override
