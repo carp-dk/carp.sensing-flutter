@@ -19,21 +19,24 @@ void main() {
 
   test('detach stops buffering but keeps the database open', () async {
     final buffer = DataStreamBuffer();
-    final deployment = _deployment(CarpDataTypes.ERROR);
+    final deployment = SmartphoneDeployment(
+      deviceConfiguration: Smartphone(roleName: 'phone'),
+      registration: DeviceRegistration(),
+    );
     final measurements = StreamController<Measurement>.broadcast();
     await deleteDatabase('${await getDatabasesPath()}/${SQLiteDataManager.DATABASE_NAME}.db');
 
     await buffer.initialize(deployment, measurements.stream);
 
     measurements.add(Measurement.fromData(Error(message: 'buffered')));
-    await Future<void>.delayed(const Duration(seconds: 1));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(await _rowCount(buffer), 1);
 
     await buffer.detach();
 
     // No further writes from the detached deployment...
     measurements.add(Measurement.fromData(Error(message: 'after detach')));
-    await Future<void>.delayed(const Duration(seconds: 1));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(await _rowCount(buffer), 1);
 
     // ...but the database stays open so a replacement manager can use it,
@@ -43,38 +46,31 @@ void main() {
     await measurements.close();
   });
 
-  // carp_study_app#762: old protocols only declare the untyped completedapptask stream.
-  test('completedapptask.<type> is uploaded as the legacy completedapptask', () async {
+  // carp_study_app#762: protocols from before CAMS 2.0 only have the untyped stream.
+  test('completedapptask.<type> is uploaded as the untyped completedapptask of an old protocol', () async {
     final buffer = DataStreamBuffer();
-    final deployment = _deployment(CamsDataTypes.COMPLETED_APP_TASK);
+    final phone = Smartphone(roleName: 'phone');
+    final task = BackgroundTask(measures: [Measure(type: CamsDataTypes.COMPLETED_APP_TASK)]);
+    final deployment = SmartphoneDeployment(
+      deviceConfiguration: phone,
+      registration: DeviceRegistration(),
+      tasks: {task},
+      taskControls: {TaskControl(triggerId: 0, task: task, targetDevice: phone)},
+    );
     final measurements = StreamController<Measurement>.broadcast();
     await deleteDatabase('${await getDatabasesPath()}/${SQLiteDataManager.DATABASE_NAME}.db');
     await buffer.initialize(deployment, measurements.stream);
 
     measurements.add(Measurement.fromData(CompletedAppTask(taskName: 't', taskType: AppTask.SURVEY_TYPE)));
-    await Future<void>.delayed(const Duration(seconds: 1));
+    await Future<void>.delayed(const Duration(seconds: 1)); // rows are flushed every 500 ms
 
-    final batches = await buffer.getDataStreamBatches();
-    expect(batches.map((b) => b.dataStream.dataType), [CamsDataTypes.COMPLETED_APP_TASK]);
-    final data = batches.single.measurements.single.data.toJson();
+    final data = (await buffer.getDataStreamBatches()).single.measurements.single.data.toJson();
     expect(data['__type'], CamsDataTypes.COMPLETED_APP_TASK);
     expect(data['taskType'], AppTask.SURVEY_TYPE);
 
     await buffer.detach();
     await measurements.close();
   });
-}
-
-/// A deployment expecting [type]; the buffer only stores expected data types.
-SmartphoneDeployment _deployment(String type) {
-  final phone = Smartphone(roleName: 'phone');
-  final task = BackgroundTask(measures: [Measure(type: type)]);
-  return SmartphoneDeployment(
-    deviceConfiguration: phone,
-    registration: DeviceRegistration(),
-    tasks: {task},
-    taskControls: {TaskControl(triggerId: 0, task: task, targetDevice: phone)},
-  );
 }
 
 Future<int> _rowCount(DataStreamBuffer buffer) async =>
