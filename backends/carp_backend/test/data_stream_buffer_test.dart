@@ -62,11 +62,13 @@ void main() {
     await buffer.initialize(deployment, measurements.stream);
 
     measurements.add(Measurement.fromData(CompletedAppTask(taskName: 't', taskType: AppTask.SURVEY_TYPE)));
+    measurements.add(Measurement.fromData(Error(message: 'has no data stream')));
     await Future<void>.delayed(const Duration(seconds: 1)); // rows are flushed every 500 ms
 
     final data = (await buffer.getDataStreamBatches()).single.measurements.single.data.toJson();
     expect(data['__type'], CamsDataTypes.COMPLETED_APP_TASK);
     expect(data['taskType'], AppTask.SURVEY_TYPE);
+    expect(await buffer.skippedDataTypes, {CarpDataTypes.ERROR});
 
     await buffer.detach();
     await measurements.close();

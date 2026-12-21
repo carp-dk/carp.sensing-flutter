@@ -55,8 +55,38 @@ class DataStreamBuffer {
         var batch = await getDataStreamBatch(stream);
         if (batch != null) batches.add(batch);
       }
+      final skipped = await skippedDataTypes;
+      if (skipped.isNotEmpty) warning('$runtimeType - not uploaded, no data stream in the deployment: $skipped');
     }
     return batches;
+  }
+
+  static const _typed = '${CamsDataTypes.COMPLETED_APP_TASK}.';
+
+  // A protocol from before CAMS 2.0 has no completedapptask.<type> streams, so
+  // such data is uploaded as its untyped completedapptask (carp_study_app#762).
+  bool get _untypedOnly => !deployment!.expectedDataStreams.any((stream) => stream.dataType.startsWith(_typed));
+
+  /// The types of the buffered data that is never uploaded, since [deployment]
+  /// has no data stream for it. CAWS rejects an upload containing such data.
+  Future<Set<String>> get skippedDataTypes async {
+    final expected = deployment!.expectedDataStreams.map((stream) => stream.dataType).toSet();
+    final pending =
+        await database?.query(
+          SQLiteDataManager.MEASUREMENT_TABLE_NAME,
+          distinct: true,
+          columns: [SQLiteDataManager.DATATYPE_COLUMN],
+          where: '${SQLiteDataManager.UPLOADED_COLUMN} = 0 AND ${SQLiteDataManager.DEPLOYMENT_ID_COLUMN} = ?',
+          whereArgs: [deployment!.studyDeploymentId],
+        ) ??
+        [];
+    return pending
+        .map((row) => row[SQLiteDataManager.DATATYPE_COLUMN] as String)
+        .where(
+          (type) =>
+              !expected.contains(_untypedOnly && type.startsWith(_typed) ? CamsDataTypes.COMPLETED_APP_TASK : type),
+        )
+        .toSet();
   }
 
   /// All data not yet uploaded for [stream], as one [DataStreamBatch].
@@ -79,12 +109,7 @@ class DataStreamBuffer {
       "'${stream.deviceRoleName}' and data type '${stream.dataType}'.",
     );
 
-    // A protocol from before CAMS 2.0 has no completedapptask.<type> streams, so
-    // such data is uploaded as its untyped completedapptask (carp_study_app#762).
-    const typed = '${CamsDataTypes.COMPLETED_APP_TASK}.';
-    final legacy =
-        stream.dataType == CamsDataTypes.COMPLETED_APP_TASK &&
-        !deployment!.expectedDataStreams.any((other) => other.dataType.startsWith(typed));
+    final legacy = stream.dataType == CamsDataTypes.COMPLETED_APP_TASK && _untypedOnly;
 
     // get all measurement not uploaded yet for this stream
     final where =
@@ -101,7 +126,7 @@ class DataStreamBuffer {
             dataStream.studyDeploymentId,
             dataStream.deviceRoleName,
             dataStream.dataType,
-            if (legacy) '$typed%',
+            if (legacy) '$_typed%',
           ],
         ) ??
         [];
