@@ -1,3 +1,9 @@
+## 3.0.4
+
+- fix: a deployment of a protocol from before CAMS 2.0 expected `completedapptask.<type>` data streams the server never configured, so CAWS rejected every upload (carp_study_app#762). The `completedapptask.<type>` measure is now added by `SmartphoneStudyProtocol.addTask()` and not by the `AppTask` constructor, so a deployment received from the server is used as is.
+- fix: `SmartphoneDeployment` keeps the `protocolApiLevel` of the deployment it is created from. It is `null` for a protocol from before CAMS 2.0.
+- fix: the untyped `completedapptask` and `completedapptask.health` data types can be read from JSON.
+
 ## 3.0.3
 
 - fix: `SmartPhoneClientManager.configure()` threw a `PlatformException` when run in a Flutter engine without an Activity (e.g. a background service started by the app), even when the notification permission was already granted. `FlutterLocalNotificationManager.configure()` now checks the permission first, and only asks for it if it is not granted and `enableNotifications` is true. A failed request is logged as a warning instead of aborting `configure()`. (#692)

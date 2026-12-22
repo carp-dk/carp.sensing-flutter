@@ -1,5 +1,5 @@
 name: carp_backend
-version: 3.0.0
+version: 3.0.1
 description: CARP data backend for CARP Mobile Sensing. Supports downloading study deployments and uploading data from/to a CARP Web Service (CAWS) server.
 homepage: https://github.com/cph-cachet/carp.sensing-flutter
 repository: https://github.com/carp-dk/carp.sensing-flutter/tree/main/backends/carp_backend
@@ -29,7 +29,7 @@ dependencies:
 
   carp_serializable: ^3.0.0
   carp_core: ^3.0.0
-  carp_mobile_sensing: ^3.0.0
+  carp_mobile_sensing: ^3.0.4
   carp_webservices: ^5.0.0
 
 
