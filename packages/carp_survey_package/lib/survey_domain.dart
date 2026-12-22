@@ -10,8 +10,8 @@ part of 'survey.dart';
 /// Key points:
 ///  * The [type] decides how the app treats it, e.g. [AppTask.SURVEY_TYPE] or
 ///    [AppTask.COGNITIVE_ASSESSMENT_TYPE].
-///  * The [SurveySamplingPackage.SURVEY] measure and a completed app task
-///    measure are always added to [measures], so the result is collected.
+///  * The [SurveySamplingPackage.SURVEY] measure is always added to [measures],
+///    so the result is collected.
 ///  * Other [measures] are sampled in the background while the user does the task.
 ///
 /// For example, a [PeriodicTrigger] triggers the survey on a regular basis, and
@@ -49,11 +49,6 @@ class RPAppTask extends AppTask {
     if (!measures.contains(Measure(type: SurveySamplingPackage.SURVEY))) {
       measures.add(Measure(type: SurveySamplingPackage.SURVEY));
     }
-    // Ensure that the completed app task data type is included in the measures.
-    if (!measures.contains(Measure(type: '${CamsDataTypes.COMPLETED_APP_TASK}.$type'))) {
-      measures.add(Measure(type: '${CamsDataTypes.COMPLETED_APP_TASK}.$type'));
-    }
-
     super.measures = measures.toSet().toList();
   }
 

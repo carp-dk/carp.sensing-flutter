@@ -134,6 +134,18 @@ void main() {
       expect(protocol.protocolApiLevel, isNull);
     });
 
+    test(' - a deployment keeps the API level of its protocol', () {
+      SmartphoneDeployment received(Map<String, dynamic>? applicationData) =>
+          SmartphoneDeployment.fromPrimaryDeviceDeployment(
+            deployment: PrimaryDeviceDeployment(deviceConfiguration: Smartphone(), registration: DeviceRegistration())
+              ..applicationData = applicationData,
+          );
+
+      expect(received(null).protocolApiLevel, isNull);
+      expect(received({'studyDescription': StudyDescription(title: 'old').toJson()}).protocolApiLevel, isNull);
+      expect(received({'protocolApiLevel': '2.0'}).protocolApiLevel, '2.0');
+    });
+
     test(' - 1.x step count measure type', () {
       expect(SensorSamplingPackage().samplingSchemes.types, contains(SensorSamplingPackage.STEP_COUNT));
       expect(SensorSamplingPackage().create(SensorSamplingPackage.STEP_COUNT), isA<StepCountProbe>());

@@ -55,8 +55,39 @@ class DataStreamBuffer {
         var batch = await getDataStreamBatch(stream);
         if (batch != null) batches.add(batch);
       }
+      final skipped = await skippedDataTypes;
+      if (skipped.isNotEmpty) warning('$runtimeType - not uploaded, no data stream in the deployment: $skipped');
     }
     return batches;
+  }
+
+  // Data stored as `<type>.<kind>` is uploaded as `<type>` if the deployment lists it:
+  // completedapptask (CAMS 2.0-2.6, carp_study_app#762) and health (CAMS 1.x).
+  static const _merged = [CamsDataTypes.COMPLETED_APP_TASK, '${NameSpace.CARP}.health'];
+
+  /// The data type of the stream that data of [type] is uploaded on.
+  String _streamType(String type) {
+    final expected = deployment!.expectedDataStreams.map((stream) => stream.dataType);
+    return _merged.firstWhere((merged) => type.startsWith('$merged.') && expected.contains(merged), orElse: () => type);
+  }
+
+  /// The types of the buffered data that is never uploaded, since [deployment]
+  /// has no data stream for it. CAWS rejects an upload containing such data.
+  Future<Set<String>> get skippedDataTypes async {
+    final expected = deployment!.expectedDataStreams.map((stream) => stream.dataType).toSet();
+    final pending =
+        await database?.query(
+          SQLiteDataManager.MEASUREMENT_TABLE_NAME,
+          distinct: true,
+          columns: [SQLiteDataManager.DATATYPE_COLUMN],
+          where: '${SQLiteDataManager.UPLOADED_COLUMN} = 0 AND ${SQLiteDataManager.DEPLOYMENT_ID_COLUMN} = ?',
+          whereArgs: [deployment!.studyDeploymentId],
+        ) ??
+        [];
+    return pending
+        .map((row) => row[SQLiteDataManager.DATATYPE_COLUMN] as String)
+        .where((type) => !expected.contains(_streamType(type)))
+        .toSet();
   }
 
   /// All data not yet uploaded for [stream], as one [DataStreamBatch].
@@ -79,34 +110,58 @@ class DataStreamBuffer {
       "'${stream.deviceRoleName}' and data type '${stream.dataType}'.",
     );
 
+    // CAMS 2.0-2.6 added typed streams to its copy of an old deployment. CAWS has none.
+    if (_streamType(stream.dataType) != stream.dataType) return null;
+    final legacy = _merged.contains(stream.dataType);
+
     // get all measurement not uploaded yet for this stream
-    const where =
+    final where =
         '${SQLiteDataManager.UPLOADED_COLUMN} = ? AND '
         '${SQLiteDataManager.DEPLOYMENT_ID_COLUMN} = ? AND '
         '${SQLiteDataManager.DEVICE_ROLE_NAME_COLUMN} = ? AND '
-        '${SQLiteDataManager.DATATYPE_COLUMN} = ?';
+        '(${SQLiteDataManager.DATATYPE_COLUMN} = ?${legacy ? ' OR ${SQLiteDataManager.DATATYPE_COLUMN} LIKE ?' : ''})';
     final List<Map<String, dynamic>> maps =
         await database?.query(
           SQLiteDataManager.MEASUREMENT_TABLE_NAME,
           where: where,
-          whereArgs: [0, dataStream.studyDeploymentId, dataStream.deviceRoleName, dataStream.dataType],
+          whereArgs: [
+            0,
+            dataStream.studyDeploymentId,
+            dataStream.deviceRoleName,
+            dataStream.dataType,
+            if (legacy) '${stream.dataType}.%',
+          ],
         ) ??
         [];
 
     // fast out if there is no data
     if (maps.isEmpty) return null;
 
+    Object? unreadable;
     for (var element in maps) {
       int row = int.tryParse(element[SQLiteDataManager.ID_COLUMN].toString()) ?? 0;
+      try {
+        final jsonString = element[SQLiteDataManager.MEASUREMENT_COLUMN] as String;
+        final measurement = json.decode(jsonString) as Map<String, dynamic>;
+        if (legacy) (measurement['data'] as Map<String, dynamic>)['__type'] = stream.dataType;
+        measurements.add(Measurement.fromJson(measurement));
+      } catch (error) {
+        // data stored by another CAMS version may be unreadable, which must not stop all uploads
+        unreadable = error;
+        continue;
+      }
       // save the row id of what is uploaded
       rows.add(row);
       int? triggerId = int.tryParse(element[SQLiteDataManager.TRIGGER_ID_COLUMN].toString());
       if (triggerId != null) triggerIds.add(triggerId);
-
-      final jsonString = element[SQLiteDataManager.MEASUREMENT_COLUMN] as String;
-      final measurement = Measurement.fromJson(json.decode(jsonString) as Map<String, dynamic>);
-      measurements.add(measurement);
     }
+    if (unreadable != null) {
+      warning(
+        '$runtimeType - not uploaded, ${maps.length - measurements.length} unreadable '
+        "'${stream.dataType}' measurements - $unreadable",
+      );
+    }
+    if (measurements.isEmpty) return null;
     firstSequenceId = rows.reduce(min);
 
     return DataStreamBatch(

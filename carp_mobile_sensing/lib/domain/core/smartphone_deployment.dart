@@ -118,6 +118,8 @@ class SmartphoneDeployment extends PrimaryDeviceDeployment with SmartphoneProtoc
          expectedParticipantData: deployment.expectedParticipantData,
        ) {
     _studyDeploymentId = studyDeploymentId ?? const Uuid().v4();
+    // `null` for a protocol from before CAMS 2.0, which has no API level.
+    _data.protocolApiLevel = deployment.applicationData?['protocolApiLevel'] as String?;
 
     // check if this deployment has mapped study description in the application
     // data, i.e., a protocol generated from CAMS

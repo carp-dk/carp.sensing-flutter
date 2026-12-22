@@ -16,8 +16,8 @@ part of '../../domain.dart';
 ///  * [type] says what kind of task it is, e.g. [SURVEY_TYPE]. Sampling
 ///    packages provide subclasses, e.g. `RPAppTask` in carp_survey_package.
 ///  * [measures] are collected in the background while the task is running.
-///  * A `dk.cachet.carp.completedapptask.<type>` measure is always added, so a
-///    [CompletedAppTask] is collected when the task is done.
+///  * [SmartphoneStudyProtocol.addTask] adds a `dk.cachet.carp.completedapptask.<type>`
+///    measure, so a [CompletedAppTask] is collected when the task is done.
 ///  * [expire] removes the task from the queue; [notification] sends a
 ///    notification via the [NotificationManager].
 ///
@@ -91,7 +91,7 @@ class AppTask extends TaskConfiguration {
   /// [type] provide a unique type for this kind of app task.
   AppTask({
     super.name,
-    List<Measure>? measures,
+    super.measures,
     required this.type,
     this.title = '',
     super.description = '',
@@ -99,16 +99,7 @@ class AppTask extends TaskConfiguration {
     this.minutesToComplete,
     this.expire,
     this.notification = false,
-  }) : super() {
-    measures ??= <Measure>[];
-
-    // Ensure that the completed app task data type is included in the measures.
-    if (!measures.contains(Measure(type: '${CamsDataTypes.COMPLETED_APP_TASK}.$type'))) {
-      measures.add(Measure(type: '${CamsDataTypes.COMPLETED_APP_TASK}.$type'));
-    }
-
-    super.measures = measures.toSet().toList();
-  }
+  });
 
   @override
   Function get fromJsonFunction => _$AppTaskFromJson;

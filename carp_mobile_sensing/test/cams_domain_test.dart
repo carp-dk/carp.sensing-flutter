@@ -208,6 +208,16 @@ void main() {
       await writeToFile(toJsonString(primaryProtocol), 'study_protocol.json');
     });
 
+    test('AppTask gets completedapptask.<type> when added, not when parsed - #762', () {
+      final typed = Measure(type: '${CamsDataTypes.COMPLETED_APP_TASK}.${AppTask.SURVEY_TYPE}');
+
+      final legacy = AppTask.fromJson(AppTask(type: AppTask.SURVEY_TYPE).toJson());
+      expect(legacy.measures, isNot(contains(typed)));
+
+      primaryProtocol.addTaskControl(ImmediateTrigger(), legacy);
+      expect(legacy.measures, contains(typed));
+    });
+
     test('SmartphoneStudyProtocol -> JSON -> SmartphoneStudyProtocol :: deep assert', () async {
       print(toJsonString(primaryProtocol));
       final studyJson = toJsonString(primaryProtocol);
