@@ -48,3 +48,6 @@ apps/carp_mobile_sensing_app/test/credentials.dart
 backends/carp_backend/test/credentials.dart
 apps/carp_mobile_sensing_app/lib/config.dart
 backends/carp_webservices/test/_credentials.dart
+
+# Written by pub_get.sh
+errors.log

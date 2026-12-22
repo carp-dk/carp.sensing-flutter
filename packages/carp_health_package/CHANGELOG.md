@@ -1,3 +1,9 @@
+## 4.3.0
+
+* upgrade to `carp_core` >=3.0.0 <4.0.0 and `carp_mobile_sensing` >=3.0.0 <4.0.0
+* ugprade `carp_serializable` to >=3.0.0 <4.0.0
+* upgrade `health` to >=14.0.0 <15.0.0
+
 ## 4.2.0
 
 * upgrade to `carp_core` ^3.0.0 and `carp_mobile_sensing` ^3.0.0
