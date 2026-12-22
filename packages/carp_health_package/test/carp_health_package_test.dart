@@ -28,8 +28,6 @@ void main() {
       // register the context sampling package
       SamplingPackageRegistry().register(HealthSamplingPackage());
 
-      Health();
-
       // Create a new study protocol.
       protocol = StudyProtocol(ownerId: 'alex@uni.dk', name: 'Context package test');
 
@@ -193,6 +191,50 @@ void main() {
       expect(data.recordId, startsWith('source-record-id|STEPS|'));
     });
 
+    test('reads health data stored by CAMS 1.x', () {
+      final data = HealthData.fromJson({
+        '__type': HealthSamplingPackage.HEALTH,
+        'uuid': 'id',
+        'value': {'__type': 'NumericHealthValue', 'numericValue': 4321},
+        'unit': 'COUNT',
+        'date_from': '2025-05-01T10:00:00.000Z',
+        'date_to': '2025-05-01T11:00:00.000Z',
+        'data_type': 'STEPS',
+        'platform': 'GOOGLE_HEALTH_CONNECT',
+        'device_id': 'device',
+        'source_id': 'source',
+        'source_name': 'Fitbit',
+      });
+      // before 3.1.0: the platform in camelCase and no source
+      final older = HealthData.fromJson({
+        '__type': HealthSamplingPackage.HEALTH,
+        'value': {'__type': 'NumericHealthValue', 'numericValue': 61.5},
+        'unit': 'BEATS_PER_MINUTE',
+        'date_from': '2025-01-01T10:00:00.000Z',
+        'date_to': '2025-01-01T10:00:00.000Z',
+        'data_type': 'HEART_RATE',
+        'platform': 'appleHealth',
+        'device_id': 'device',
+        'uuid': 'id',
+      });
+      expect(older.platform, HealthPlatform.APPLE_HEALTH);
+      expect(older.healthDataType, 'HEART_RATE');
+
+      expect(data.toJson(), {
+        '__type': HealthSamplingPackage.HEALTH,
+        'uuid': 'id',
+        'value': {'__type': 'NumericHealthValue', 'numericValue': 4321},
+        'unit': 'COUNT',
+        'healthDataType': 'STEPS',
+        'dateFrom': '2025-05-01T10:00:00.000Z',
+        'dateTo': '2025-05-01T11:00:00.000Z',
+        'platform': 'GOOGLE_HEALTH_CONNECT',
+        'deviceId': 'device',
+        'sourceId': 'source',
+        'sourceName': 'Fitbit',
+      });
+    });
+
     test('samples of one source record get distinct record ids', () {
       HealthData sample(int second) => HealthData.fromHealthDataPoint(
         HealthDataPoint(
@@ -216,9 +258,6 @@ void main() {
       WidgetsFlutterBinding.ensureInitialized();
       CarpMobileSensing.ensureInitialized();
       SamplingPackageRegistry().register(HealthSamplingPackage());
-
-      // Initialization of JSON serialization in Health plugin
-      Health();
 
       DateTime to = DateTime.now();
       DateTime from = to.subtract(Duration(milliseconds: 10000));

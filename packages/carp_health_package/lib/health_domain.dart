@@ -152,7 +152,22 @@ class HealthData extends Data {
   );
 
   @override
-  Function get fromJsonFunction => _$HealthDataFromJson;
+  Function get fromJsonFunction => _fromJson;
+
+  // CAMS 1.x stored health data with snake_case keys, and the platform in camelCase before 3.1.0.
+  // ponytail: data from before 2.11.0 (health plugin < 11) is not read. Map its value keys if needed.
+  static HealthData _fromJson(Map<String, dynamic> json) => _$HealthDataFromJson({
+    'healthDataType': json['data_type'],
+    'dateFrom': json['date_from'],
+    'dateTo': json['date_to'],
+    'deviceId': json['device_id'],
+    'sourceId': json['source_id'],
+    'sourceName': json['source_name'],
+    ...json,
+    'platform':
+        const {'appleHealth': 'APPLE_HEALTH', 'googleHealthConnect': 'GOOGLE_HEALTH_CONNECT'}[json['platform']] ??
+        json['platform'],
+  });
 
   factory HealthData.fromJson(Map<String, dynamic> json) => FromJsonFactory().fromJson<HealthData>(json);
 
