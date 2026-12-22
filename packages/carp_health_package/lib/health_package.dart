@@ -116,6 +116,7 @@ class HealthSamplingPackage extends SmartphoneSamplingPackage {
 
   @override
   void onRegister() {
+    Health(); // registers the health value types, needed to read stored health data
     FromJsonFactory().registerAll([
       HealthService(),
       HealthSamplingConfiguration(healthDataTypes: []),
