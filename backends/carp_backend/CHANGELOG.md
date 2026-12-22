@@ -1,3 +1,9 @@
+## 3.0.1
+
+* fix: CAWS rejected every upload of a deployment of a protocol from before CAMS 2.0 (carp_study_app#762). Data stored as `completedapptask.<type>` or `health.<kind>` is uploaded as `completedapptask` or `health` if that is the data stream the deployment lists.
+* data in the buffer with no data stream in the deployment is logged as a warning, and unreadable measurements no longer stop the upload
+* upgrade to `carp_mobile_sensing` ^3.0.4
+
 ## 3.0.0
 
 * **BREAKING** the package no longer depends on `research_package` (#663). `InformedConsentManager` handles the consent document as JSON: `getConsentDocument()` returns a `Map<String, dynamic>?` and `setConsentDocument()` takes one. Use `RPOrderedTask.fromJson()` and `toJson()` in the app.

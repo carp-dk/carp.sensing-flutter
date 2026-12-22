@@ -1,3 +1,7 @@
+## 4.3.1
+
+* fix: health data stored by CAMS 1.x (snake_case keys) can be read, so it can be uploaded
+
 ## 4.3.0
 
 * upgrade to `carp_core` >=3.0.0 <4.0.0 and `carp_mobile_sensing` >=3.0.0 <4.0.0

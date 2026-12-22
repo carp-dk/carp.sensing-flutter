@@ -1,3 +1,8 @@
+## 3.0.1
+
+- fix: `RPAppTask` no longer adds the `completedapptask.<type>` measure itself, `SmartphoneStudyProtocol.addTask()` does (carp_study_app#762)
+- upgrade to `carp_mobile_sensing` ^3.0.4
+
 ## 3.0.0
 
 - **BREAKING** the package no longer depends on `cognition_package` (#669). An app that uses cognitive tests must add `cognition_package` itself and call `CognitionPackage.ensureInitialized()` before loading a protocol.
