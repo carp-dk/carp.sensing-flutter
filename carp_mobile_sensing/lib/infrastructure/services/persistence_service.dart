@@ -326,8 +326,7 @@ class PersistenceService {
     return study;
   }
 
-  /// Removes [study] from the database. Its user tasks are not removed;
-  /// use [removeUserTasks] for that.
+  /// Removes [study] and its user tasks from the database.
   Future<void> removeStudy(Study study) async {
     info("$runtimeType - Erasing study, deploymentId: $study");
     try {
@@ -341,6 +340,7 @@ class PersistenceService {
     } catch (exception) {
       warning('$runtimeType - Failed to erase deployment - $exception');
     }
+    await removeUserTasks(study);
   }
 
   /// Saves [task] to the task queue table, or deletes it if its state is

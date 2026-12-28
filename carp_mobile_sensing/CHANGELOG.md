@@ -1,3 +1,7 @@
+## 3.0.5
+
+- fix: removing a study left its user tasks in the `task_queue` table. `PersistenceService.removeStudy()` now deletes them too. (#653)
+
 ## 3.0.4
 
 - fix: a deployment of a protocol from before CAMS 2.0 expected `completedapptask.<type>` data streams the server never configured, so CAWS rejected every upload (carp_study_app#762). The `completedapptask.<type>` measure is now added by `SmartphoneStudyProtocol.addTask()` and not by the `AppTask` constructor, so a deployment received from the server is used as is.
