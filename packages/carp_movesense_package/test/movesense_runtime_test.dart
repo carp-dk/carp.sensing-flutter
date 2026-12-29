@@ -81,6 +81,7 @@ void main() {
     expect(manager.movesenseDeviceType, MovesenseDeviceType.HR2);
     expect(manager.batteryLevel, 80);
     expect(manager.createRegistration().deviceInfo?['hw'], 'H4');
+    expect(manager.createRegistration().serial, '123');
 
     // CAMS keeps the probe stream and re-listens to it after a reconnect.
     final hrStream = (MovesenseHRProbe()..deviceManager = manager).stream!;
