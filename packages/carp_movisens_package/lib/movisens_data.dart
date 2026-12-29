@@ -35,17 +35,12 @@ abstract class MovisensData extends Data {
   static const String MET_LEVEL = "${MovisensSamplingPackage.ACTIVITY}.met_level";
 
   /// Data type of [MovisensHR].
-  ///
-  /// Note that [MovisensHRV] and [MovisensIsHrvValid] currently also use this
-  /// type as their [jsonType].
   static const String HR_MEAN = "${MovisensSamplingPackage.HR}.hr_mean";
 
-  /// Data type of heart rate variability. Not used by [MovisensHRV] at the
-  /// moment, which uses [HR_MEAN].
+  /// Data type of [MovisensHRV].
   static const String HRV = "${MovisensSamplingPackage.HR}.hrv";
 
-  /// Data type of HRV validity. Not used by [MovisensIsHrvValid] at the
-  /// moment, which uses [HR_MEAN].
+  /// Data type of [MovisensIsHrvValid].
   static const String IS_HRV_VALID = "${MovisensSamplingPackage.HR}.is_hrv_valid";
 
   /// The timestamp of the Movisens event.
@@ -286,9 +281,6 @@ class MovisensHR extends MovisensData {
 }
 
 /// Heart rate variability (HRV).
-///
-/// Note that [jsonType] is currently [MovisensData.HR_MEAN], the same as for
-/// [MovisensHR].
 @JsonSerializable(fieldRename: FieldRename.none, includeIfNull: false)
 class MovisensHRV extends MovisensData {
   /// The Root Mean Square of Successive Differences (RMSSD) of heart beat intervals.
@@ -310,13 +302,10 @@ class MovisensHRV extends MovisensData {
   @override
   Map<String, dynamic> toJson() => _$MovisensHRVToJson(this);
   @override
-  String get jsonType => MovisensData.HR_MEAN;
+  String get jsonType => MovisensData.HRV;
 }
 
 /// Whether the current heart rate variability (HRV) values are valid.
-///
-/// Note that [jsonType] is currently [MovisensData.HR_MEAN], the same as for
-/// [MovisensHR].
 @JsonSerializable(fieldRename: FieldRename.none, includeIfNull: false)
 class MovisensIsHrvValid extends MovisensData {
   /// Are the current HRV measurements valid?
@@ -339,7 +328,7 @@ class MovisensIsHrvValid extends MovisensData {
   @override
   Map<String, dynamic> toJson() => _$MovisensIsHrvValidToJson(this);
   @override
-  String get jsonType => MovisensData.HR_MEAN;
+  String get jsonType => MovisensData.IS_HRV_VALID;
 }
 
 /// Electrodermal activity (EDA), measured by an EdaMove4 device.
