@@ -68,9 +68,8 @@ class MovesenseDevice extends BLEDevice<MovesenseDeviceRegistration> {
 /// specific info.
 @JsonSerializable(includeIfNull: false, explicitToJson: true)
 class MovesenseDeviceRegistration extends BLEDeviceRegistration {
-  /// The Movesense device serial number.
-  ///
-  /// Not set by [MovesenseDeviceManager.createRegistration] at the moment.
+  /// The Movesense device serial number. Null if the device is not connected
+  /// when the registration is created.
   String? serial;
 
   /// The type of Movesense device. [MovesenseDeviceType.UNKNOWN] if not known.
@@ -175,7 +174,7 @@ class MovesenseDeviceManager extends BLEDeviceManager<MovesenseDevice, Movesense
         : BatteryChargingState.unknown,
     movesenseDeviceType: movesenseDeviceType,
     deviceInfo: deviceInfo,
-  );
+  )..serial = serial;
 
   @override
   bool get canConnect => bleAddress != null;

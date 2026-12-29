@@ -1,3 +1,7 @@
+## 4.1.1
+
+* fix: `MovesenseDeviceManager.createRegistration` did not set `MovesenseDeviceRegistration.serial`. It is now the serial number of the connected device. (#650)
+
 ## 4.1.0
 
 * upgrade to `carp_core` ^3.0.0 and `carp_mobile_sensing` ^3.0.0
