@@ -105,6 +105,8 @@ void main() {
       MovisensMET(deviceId: '', type: '', met: 0),
       MovisensMETLevel(deviceId: '', type: '', sedentary: 0, light: 0, moderate: 0, vigorous: 0),
       MovisensHR(deviceId: '', type: '', hr: 0),
+      MovisensHRV(deviceId: '', type: '', hrv: 0),
+      MovisensIsHrvValid(deviceId: '', type: '', isHrvValid: true),
       MovisensEDA(deviceId: '', type: '', edaSclMean: 0),
       MovisensSkinTemperature(deviceId: '', type: '', skinTemperature: 0),
       MovisensRespiration(deviceId: '', type: '', value: 0),
@@ -134,6 +136,20 @@ void main() {
     expect(omhHR.datapoint.body, isA<omh.HeartRate>());
     var hr_2 = omhHR.datapoint.body as omh.HeartRate;
     expect(hr_2.heartRate.value, hr.hr);
+  });
+
+  test('Movisens HRV data is not transformed as HR', () {
+    final hrv = MovisensHRV(deviceId: 'unit_test_device_name', hrv: 42, type: 'rmssd');
+    final isHrvValid = MovisensIsHrvValid(deviceId: 'unit_test_device_name', isHrvValid: true, type: 'hrvIsValid');
+
+    expect(hrv.jsonType, MovisensData.HRV);
+    expect(isHrvValid.jsonType, MovisensData.IS_HRV_VALID);
+
+    for (final namespace in [NameSpace.OMH, NameSpace.FHIR]) {
+      final schema = DataTransformerSchemaRegistry().lookup(namespace)!;
+      expect(schema.transform(hrv), same(hrv));
+      expect(schema.transform(isHrvValid), same(isHrvValid));
+    }
   });
 
   test('Movisens Step Count -> OMH StepCount', () {

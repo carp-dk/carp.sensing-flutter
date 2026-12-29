@@ -128,6 +128,8 @@ class MovisensSamplingPackage implements SamplingPackage {
       MovisensMET(deviceId: '', type: '', met: 0),
       MovisensMETLevel(deviceId: '', type: '', sedentary: 0, light: 0, moderate: 0, vigorous: 0),
       MovisensHR(deviceId: '', type: '', hr: 0),
+      MovisensHRV(deviceId: '', type: '', hrv: 0),
+      MovisensIsHrvValid(deviceId: '', type: '', isHrvValid: true),
       MovisensEDA(deviceId: '', type: '', edaSclMean: 0),
       MovisensSkinTemperature(deviceId: '', type: '', skinTemperature: 0),
       MovisensRespiration(deviceId: '', type: '', value: 0),

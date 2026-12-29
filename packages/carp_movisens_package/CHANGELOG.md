@@ -1,3 +1,7 @@
+## 2.2.1
+
+* fix: `MovisensHRV` and `MovisensIsHrvValid` used the data type of `MovisensHR` (`hr_mean`), so transforming them to OMH or FHIR failed. They now use `hrv` and `is_hrv_valid`, and can be deserialized. (#651)
+
 ## 2.2.0
 
 * upgrade to `carp_core` ^3.0.0 and `carp_mobile_sensing` ^3.0.0
